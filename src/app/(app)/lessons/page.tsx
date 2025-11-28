@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -47,7 +47,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useActionState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -81,7 +81,7 @@ function LessonGeneratorForm({
 }: {
   onLessonGenerated: (lesson: Lesson) => void;
 }) {
-  const [state, formAction] = useFormState(createLessonAction, {
+  const [state, formAction] = useActionState(createLessonAction, {
     message: '',
   });
   const { toast } = useToast();
