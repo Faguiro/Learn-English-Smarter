@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 
 import {
   BookOpen,
-    BotMessageSquare,
+  BotMessageSquare,
   LayoutDashboard,
   TrendingUp,
+  BookMarked,
 } from 'lucide-react';
 
 import {
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/lessons', icon: BookOpen, label: 'Lessons' },
   { href: '/practice', icon: BotMessageSquare, label: 'Practice' },
   { href: '/progress', icon: TrendingUp, label: 'Progress' },
+  { href: '/dictionary', icon: BookMarked, label: 'Dictionary' },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
