@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Loader2, Mic, Send, Bot, User, AlertCircle, Sparkles } from 'lucide-react';
+import { Loader2, Mic, Send, Bot, User, AlertCircle, Sparkles, Volume2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -113,6 +113,20 @@ export default function PracticePage() {
     }
   };
 
+  const handleSpeak = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Unsupported Browser",
+        description: "Your browser does not support text-to-speech.",
+      });
+    }
+  };
+
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -128,8 +142,17 @@ export default function PracticePage() {
                 {messages.map((msg, index) => (
                   <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : '')}>
                     {msg.role === 'bot' && <Bot className="h-8 w-8 text-primary" />}
-                    <div className={cn('rounded-lg px-4 py-2 max-w-[80%]', msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                    <div className={cn('group rounded-lg px-4 py-2 max-w-[80%] relative', msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                       <p>{msg.text}</p>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute -bottom-2 -right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => handleSpeak(msg.text)}
+                      >
+                        <Volume2 className="h-4 w-4" />
+                        <span className="sr-only">Listen</span>
+                      </Button>
                     </div>
                     {msg.role === 'user' && <User className="h-8 w-8" />}
                   </div>
