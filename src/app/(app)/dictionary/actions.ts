@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 const translateSchema = z.object({
   text: z.string().min(1, 'Text to translate cannot be empty.'),
+  direction: z.enum(['en-pt', 'pt-en']),
 });
 
 type TranslationState = {
@@ -19,20 +20,27 @@ export async function translateAction(
 ): Promise<TranslationState> {
   const validatedFields = translateSchema.safeParse({
     text: formData.get('text'),
+    direction: formData.get('direction'),
   });
 
   if (!validatedFields.success) {
     return {
       message: 'error',
-      error: validatedFields.error.flatten().fieldErrors.text?.[0] || "Invalid input."
+      error:
+        validatedFields.error.flatten().fieldErrors.text?.[0] ||
+        'Invalid input.',
     };
   }
 
+  const { text, direction } = validatedFields.data;
+  const sourceLanguage = direction === 'en-pt' ? 'English' : 'Portuguese';
+  const targetLanguage = direction === 'en-pt' ? 'Portuguese' : 'English';
+
   try {
     const result = await translateText({
-      text: validatedFields.data.text,
-      sourceLanguage: 'English',
-      targetLanguage: 'Portuguese',
+      text,
+      sourceLanguage,
+      targetLanguage,
     });
     return {
       message: 'success',
