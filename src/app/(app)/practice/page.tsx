@@ -144,7 +144,7 @@ export default function PracticePage() {
                 (document.getElementById('message-input') as HTMLInputElement).value = '';
             }} className="mt-4 flex gap-2">
                 <Input name="message" id="message-input" placeholder="Type your message..." autoComplete="off" />
-                <input type="hidden" name="context" value={context} />
+                <input type="hidden" name="context" value={context || ''} />
                 <ChatSubmitButton />
             </form>
           </CardContent>
