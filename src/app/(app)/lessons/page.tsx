@@ -349,6 +349,22 @@ function ExerciseTab({ items }: { items: Exercise[] }) {
 }
 
 function DialogueTab({ items }: { items: DialogueTurn[] }) {
+  const { toast } = useToast();
+
+  const handleSpeak = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Unsupported Browser',
+        description: 'Your browser does not support text-to-speech.',
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       {items.map((turn, index) => (
@@ -357,18 +373,36 @@ function DialogueTab({ items }: { items: DialogueTurn[] }) {
                 <div className="bg-primary text-primary-foreground rounded-full h-10 w-10 flex items-center justify-center font-bold">
                     {turn.personagem1.charAt(0)}
                 </div>
-                <div className="bg-card rounded-lg p-4 flex-1 shadow-sm">
+                <div className="bg-card rounded-lg p-4 flex-1 shadow-sm group relative">
                     <p className="font-bold">{turn.personagem1}</p>
                     <p className="text-muted-foreground">{turn.fala1}</p>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => handleSpeak(turn.fala1)}
+                    >
+                        <Volume2 className="h-5 w-5" />
+                        <span className="sr-only">Listen</span>
+                    </Button>
                 </div>
             </div>
              <div className="flex items-start gap-4 flex-row-reverse">
                 <div className="bg-accent text-accent-foreground rounded-full h-10 w-10 flex items-center justify-center font-bold">
                     {turn.personagem2.charAt(0)}
                 </div>
-                <div className="bg-card rounded-lg p-4 flex-1 shadow-sm text-right">
+                <div className="bg-card rounded-lg p-4 flex-1 shadow-sm text-right group relative">
                     <p className="font-bold">{turn.personagem2}</p>
                     <p className="text-muted-foreground">{turn.fala2}</p>
+                     <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 left-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => handleSpeak(turn.fala2)}
+                    >
+                        <Volume2 className="h-5 w-5" />
+                        <span className="sr-only">Listen</span>
+                    </Button>
                 </div>
             </div>
         </div>
