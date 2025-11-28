@@ -28,6 +28,7 @@ const PalavraSchema = z.object({
 
 const PontoGramaticalSchema = z.object({
   nome: z.string().describe('The name of the grammar point.'),
+  explicacao: z.string().describe('A detailed explanation of the grammar rule.'),
   exemplos: z.array(z.string()).describe('Examples of the grammar point.'),
 });
 
@@ -74,7 +75,7 @@ const generatePersonalizedLessonPrompt = ai.definePrompt({
   prompt: `Gere uma aula de inglês para nível {{{level}}} sobre {{{topic}}}.
 Inclua:
 - 10 palavras de vocabulário com definições
-- 2 pontos gramaticais com exemplos
+- 2 pontos gramaticais com nome, uma explicação detalhada e exemplos
 - 5 exercícios de múltipla escolha
 - 1 diálogo contextual
 Formato JSON estruturado.`,

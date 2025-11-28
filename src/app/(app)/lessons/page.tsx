@@ -97,9 +97,11 @@ function LessonGeneratorForm({
   });
 
   useEffect(() => {
+    if (isPending) return;
+
     if (state.message === 'success' && state.lesson) {
       onLessonGenerated(state.lesson);
-    } else if (state.message && state.message !== 'success' && !isPending) {
+    } else if (state.message && state.message !== 'success') {
       let description = state.message;
       if (state.errors) {
         const errorMessages = Object.values(state.errors).flat();
@@ -264,12 +266,16 @@ function GrammarTab({ items }: { items: GrammarPoint[] }) {
       {items.map((item, index) => (
         <AccordionItem value={`item-${index}`} key={index}>
           <AccordionTrigger className="text-lg">{item.nome}</AccordionTrigger>
-          <AccordionContent>
-            <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
-              {item.exemplos.map((ex, i) => (
-                <li key={i}>{ex}</li>
-              ))}
-            </ul>
+          <AccordionContent className="space-y-4">
+            <p className="text-muted-foreground">{item.explicacao}</p>
+            <div>
+                <h4 className="font-semibold mb-2">Examples:</h4>
+                <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
+                {item.exemplos.map((ex, i) => (
+                    <li key={i}>{ex}</li>
+                ))}
+                </ul>
+            </div>
           </AccordionContent>
         </AccordionItem>
       ))}
