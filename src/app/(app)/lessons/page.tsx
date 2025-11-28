@@ -97,7 +97,24 @@ function LessonGeneratorForm({
 
   if (state.message === 'success' && state.lesson) {
     onLessonGenerated(state.lesson);
+  } else if (state.message && state.message !== 'success') {
+    // Displaying validation errors if they exist
+    let description = state.message;
+    if (state.errors) {
+      const errorMessages = Object.values(state.errors).flat();
+      if (errorMessages.length > 0) {
+        description = errorMessages.join(' ');
+      }
+    }
+    toast({
+      variant: 'destructive',
+      title: 'Error',
+      description: description,
+    });
+    // Resetting message to avoid showing toast on every render
+    state.message = ''; 
   }
+
 
   const handleGenerateTopic = () => {
     startTopicGeneration(async () => {
@@ -185,7 +202,7 @@ function LessonGeneratorForm({
                 </FormItem>
               )}
             />
-            {state.message && state.message !== 'success' && (
+            {state.message && state.message !== 'success' && !state.errors && (
               <Alert variant="destructive">
                 <AlertTitle>Error</AlertTitle>
                 <AlertDescription>{state.message}</AlertDescription>
