@@ -13,6 +13,7 @@ import {
   Sparkles,
   Users,
   Wand2,
+  Volume2,
 } from 'lucide-react';
 
 import { createLessonAction, generateTopicAction } from './actions';
@@ -216,16 +217,41 @@ function LessonGeneratorForm({
 }
 
 function VocabularyTab({ items }: { items: VocabularyWord[] }) {
+  const { toast } = useToast();
+
+  const handleSpeak = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Unsupported Browser',
+        description: 'Your browser does not support text-to-speech.',
+      });
+    }
+  };
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {items.map((item, index) => (
-        <Card key={index}>
+        <Card key={index} className="group relative">
           <CardHeader>
             <CardTitle className="text-xl">{item.palavra}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">{item.definicao}</p>
           </CardContent>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={() => handleSpeak(item.palavra)}
+          >
+            <Volume2 className="h-5 w-5" />
+            <span className="sr-only">Listen</span>
+          </Button>
         </Card>
       ))}
     </div>
