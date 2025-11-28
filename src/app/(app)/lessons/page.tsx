@@ -47,13 +47,13 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useState, useTransition, useActionState } from 'react';
+import { useState, useTransition, useActionState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   topic: z.string().min(2, {
     message: 'Topic must be at least 2 characters.',
-  }),
+  }).max(100, 'Topic must be 100 characters or less.'),
   level: z.enum(['iniciante', 'intermediario', 'avancado']),
 });
 
@@ -81,7 +81,7 @@ function LessonGeneratorForm({
 }: {
   onLessonGenerated: (lesson: Lesson) => void;
 }) {
-  const [state, formAction] = useActionState(createLessonAction, {
+  const [state, formAction, isPending] = useActionState(createLessonAction, {
     message: '',
   });
   const { toast } = useToast();
@@ -95,25 +95,24 @@ function LessonGeneratorForm({
     },
   });
 
-  if (state.message === 'success' && state.lesson) {
-    onLessonGenerated(state.lesson);
-  } else if (state.message && state.message !== 'success') {
-    // Displaying validation errors if they exist
-    let description = state.message;
-    if (state.errors) {
-      const errorMessages = Object.values(state.errors).flat();
-      if (errorMessages.length > 0) {
-        description = errorMessages.join(' ');
+  useEffect(() => {
+    if (state.message === 'success' && state.lesson) {
+      onLessonGenerated(state.lesson);
+    } else if (state.message && state.message !== 'success' && !isPending) {
+      let description = state.message;
+      if (state.errors) {
+        const errorMessages = Object.values(state.errors).flat();
+        if (errorMessages.length > 0) {
+          description = errorMessages.join(' ');
+        }
       }
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: description,
+      });
     }
-    toast({
-      variant: 'destructive',
-      title: 'Error',
-      description: description,
-    });
-    // Resetting message to avoid showing toast on every render
-    state.message = ''; 
-  }
+  }, [state, isPending, onLessonGenerated, toast]);
 
 
   const handleGenerateTopic = () => {
