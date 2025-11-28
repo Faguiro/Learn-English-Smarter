@@ -12,9 +12,10 @@ import {
   PlusCircle,
   Sparkles,
   Users,
+  Wand2,
 } from 'lucide-react';
 
-import { createLessonAction } from './actions';
+import { createLessonAction, generateTopicAction } from './actions';
 import type { Exercise, GrammarPoint, Lesson, VocabularyWord, DialogueTurn } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -46,7 +47,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   topic: z.string().min(2, {
@@ -82,6 +84,8 @@ function LessonGeneratorForm({
   const [state, formAction] = useFormState(createLessonAction, {
     message: '',
   });
+  const { toast } = useToast();
+  const [isGeneratingTopic, startTopicGeneration] = useTransition();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -94,6 +98,21 @@ function LessonGeneratorForm({
   if (state.message === 'success' && state.lesson) {
     onLessonGenerated(state.lesson);
   }
+
+  const handleGenerateTopic = () => {
+    startTopicGeneration(async () => {
+      const result = await generateTopicAction();
+      if ('topic' in result) {
+        form.setValue('topic', result.topic);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: result.error,
+        });
+      }
+    });
+  };
 
   return (
     <Card className="max-w-2xl mx-auto">
@@ -112,11 +131,26 @@ function LessonGeneratorForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Lesson Topic</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Traveling to New York" {...field} />
-                  </FormControl>
+                  <div className="flex gap-2">
+                    <FormControl>
+                      <Input placeholder="e.g., Traveling to New York" {...field} />
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleGenerateTopic}
+                      disabled={isGeneratingTopic}
+                    >
+                      {isGeneratingTopic ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Wand2 className="h-4 w-4" />
+                      )}
+                      <span className="sr-only">Generate Topic</span>
+                    </Button>
+                  </div>
                   <FormDescription>
-                    What do you want to learn about?
+                    What do you want to learn about? Or let AI suggest a topic!
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

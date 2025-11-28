@@ -1,6 +1,7 @@
 'use server';
 
 import { generatePersonalizedLesson } from '@/ai/flows/generate-personalized-lesson';
+import { generateLessonTopic } from '@/ai/flows/generate-lesson-topic';
 import { z } from 'zod';
 
 const lessonSchema = z.object({
@@ -45,5 +46,18 @@ export async function createLessonAction(
   } catch (e) {
     console.error(e);
     return { message: 'An unexpected error occurred.' };
+  }
+}
+
+export async function generateTopicAction(): Promise<{ topic: string } | { error: string }> {
+  try {
+    const result = await generateLessonTopic();
+    if (result.topic) {
+      return { topic: result.topic };
+    }
+    return { error: 'Failed to generate topic.' };
+  } catch (e) {
+    console.error(e);
+    return { error: 'An unexpected error occurred while generating topic.' };
   }
 }
