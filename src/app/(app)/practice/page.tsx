@@ -51,7 +51,7 @@ function PronunciationSubmitButton() {
 export default function PracticePage() {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [context, setContext] = useState<string | undefined>(undefined);
+  const [context, setContext] = useState<string>('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
   const [conversationState, converseFormAction] = useActionState(converseAction, { message: '' });
@@ -59,7 +59,7 @@ export default function PracticePage() {
   useEffect(() => {
     if (conversationState.response) {
       setMessages((prev) => [...prev, { role: 'bot', text: conversationState.response! }]);
-      setContext(conversationState.updatedContext);
+      setContext(conversationState.updatedContext || '');
     }
     if(conversationState.message && conversationState.message !== 'success') {
         toast({
@@ -208,23 +208,34 @@ export default function PracticePage() {
                         required 
                         value={practiceText}
                         onChange={(e) => setPracticeText(e.target.value)}
-                        className="pr-12"
+                        className="pr-24"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleGeneratePracticeText}
-                      disabled={isGeneratingText}
-                      className="absolute top-2 right-2"
-                    >
-                      {isGeneratingText ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Wand2 className="h-4 w-4" />
-                      )}
-                      <span className="sr-only">Generate Text</span>
-                    </Button>
+                    <div className='absolute top-2 right-2 flex gap-1'>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleSpeak(practiceText)}
+                        disabled={!practiceText}
+                      >
+                        <Volume2 className="h-4 w-4" />
+                        <span className="sr-only">Listen to Text</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={handleGeneratePracticeText}
+                        disabled={isGeneratingText}
+                      >
+                        {isGeneratingText ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Wand2 className="h-4 w-4" />
+                        )}
+                        <span className="sr-only">Generate Text</span>
+                      </Button>
+                    </div>
                 </div>
                 <input type="hidden" name="audioDataUri" value={audioDataUri || ''} />
                 <div className="flex items-center gap-4">
