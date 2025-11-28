@@ -12,6 +12,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { converseAction, pronunciationFeedbackAction, generatePracticeTextAction } from './actions';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 interface Message {
   role: 'user' | 'bot';
@@ -231,6 +233,13 @@ export default function PracticePage() {
                         {isRecording ? 'Stop Recording' : 'Record Audio'}
                     </Button>
                     {audioDataUri && <p className="text-sm text-muted-foreground">Audio recorded!</p>}
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                    <Checkbox id="translate" name="translateToPortuguese" />
+                    <Label htmlFor="translate" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                        Translate feedback to Portuguese
+                    </Label>
                 </div>
 
                 <PronunciationSubmitButton />

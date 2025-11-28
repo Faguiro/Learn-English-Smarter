@@ -47,6 +47,7 @@ export async function converseAction(
 const pronunciationSchema = z.object({
     targetText: z.string().min(1, "Target text cannot be empty."),
     audioDataUri: z.string().min(1, "Audio recording is required."),
+    translateToPortuguese: z.boolean(),
 });
 
 type PronunciationState = {
@@ -61,6 +62,7 @@ export async function pronunciationFeedbackAction(
     const validatedFields = pronunciationSchema.safeParse({
         targetText: formData.get('targetText'),
         audioDataUri: formData.get('audioDataUri'),
+        translateToPortuguese: formData.get('translateToPortuguese') === 'on',
     });
 
     if (!validatedFields.success) {
