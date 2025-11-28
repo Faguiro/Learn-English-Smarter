@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useRef, useEffect, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Loader2, Mic, Send, Bot, User, AlertCircle, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -52,7 +52,7 @@ export default function PracticePage() {
   const [context, setContext] = useState<string | undefined>(undefined);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
-  const [conversationState, converseFormAction] = useFormState(converseAction, { message: '' });
+  const [conversationState, converseFormAction] = useActionState(converseAction, { message: '' });
 
   useEffect(() => {
     if (conversationState.response) {
@@ -74,7 +74,7 @@ export default function PracticePage() {
     }
   }, [messages]);
 
-  const [pronunciationState, pronunciationFormAction] = useFormState(pronunciationFeedbackAction, { message: ''});
+  const [pronunciationState, pronunciationFormAction] = useActionState(pronunciationFeedbackAction, { message: ''});
   const [isRecording, setIsRecording] = useState(false);
   const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
