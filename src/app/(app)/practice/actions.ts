@@ -2,6 +2,7 @@
 
 import { practiceEnglishConversation } from '@/ai/flows/practice-english-conversation';
 import { receivePronunciationFeedback } from '@/ai/flows/receive-pronunciation-feedback';
+import { generatePracticeText } from '@/ai/flows/generate-practice-text';
 import { z } from 'zod';
 
 const conversationSchema = z.object({
@@ -78,4 +79,17 @@ export async function pronunciationFeedbackAction(
         console.error(e);
         return { message: 'Failed to analyze pronunciation.' };
     }
+}
+
+export async function generatePracticeTextAction(): Promise<{ text: string } | { error: string }> {
+  try {
+    const result = await generatePracticeText();
+    if (result.text) {
+      return { text: result.text };
+    }
+    return { error: 'Failed to generate practice text.' };
+  } catch (e) {
+    console.error(e);
+    return { error: 'An unexpected error occurred while generating text.' };
+  }
 }

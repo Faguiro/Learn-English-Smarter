@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect, useActionState } from 'react';
+import { useState, useRef, useEffect, useActionState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Loader2, Mic, Send, Bot, User, AlertCircle, Sparkles, Volume2 } from 'lucide-react';
+import { Loader2, Mic, Send, Bot, User, AlertCircle, Sparkles, Volume2, Wand2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { converseAction, pronunciationFeedbackAction } from './actions';
+import { converseAction, pronunciationFeedbackAction, generatePracticeTextAction } from './actions';
 
 interface Message {
   role: 'user' | 'bot';
@@ -70,7 +70,10 @@ export default function PracticePage() {
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-        scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
+        const viewport = scrollAreaRef.current.querySelector('div');
+        if (viewport) {
+            viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
+        }
     }
   }, [messages]);
 
@@ -78,7 +81,9 @@ export default function PracticePage() {
   const [isRecording, setIsRecording] = useState(false);
   const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  
+  const [practiceText, setPracticeText] = useState('');
+  const [isGeneratingText, startTextGeneration] = useTransition();
+
   const handleRecord = async () => {
     if (isRecording) {
       mediaRecorderRef.current?.stop();
@@ -126,7 +131,21 @@ export default function PracticePage() {
       });
     }
   };
-
+  
+  const handleGeneratePracticeText = () => {
+    startTextGeneration(async () => {
+        const result = await generatePracticeTextAction();
+        if ('text' in result) {
+            setPracticeText(result.text);
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: result.error,
+            });
+        }
+    });
+  };
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -180,7 +199,31 @@ export default function PracticePage() {
           </CardHeader>
           <CardContent>
             <form action={pronunciationFormAction} className="space-y-4">
-                <Textarea name="targetText" placeholder="Type or paste the text you want to practice..." required />
+                <div className="relative">
+                    <Textarea 
+                        name="targetText" 
+                        placeholder="Type or paste the text you want to practice..." 
+                        required 
+                        value={practiceText}
+                        onChange={(e) => setPracticeText(e.target.value)}
+                        className="pr-12"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleGeneratePracticeText}
+                      disabled={isGeneratingText}
+                      className="absolute top-2 right-2"
+                    >
+                      {isGeneratingText ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Wand2 className="h-4 w-4" />
+                      )}
+                      <span className="sr-only">Generate Text</span>
+                    </Button>
+                </div>
                 <input type="hidden" name="audioDataUri" value={audioDataUri || ''} />
                 <div className="flex items-center gap-4">
                     <Button type="button" variant={isRecording ? "destructive" : "outline"} onClick={handleRecord}>
