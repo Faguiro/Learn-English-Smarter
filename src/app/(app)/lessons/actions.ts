@@ -9,7 +9,7 @@ const lessonSchema = z.object({
   topic: z
     .string()
     .min(2, 'Topic must be at least 2 characters.')
-    .max(50, 'Topic must be 50 characters or less.'),
+    .max(100, 'Topic must be 100 characters or less.'),
 });
 
 type LessonState = {
