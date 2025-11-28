@@ -22,7 +22,7 @@ export async function generatePracticeText(): Promise<GeneratePracticeTextOutput
 const generatePracticeTextPrompt = ai.definePrompt({
   name: 'generatePracticeTextPrompt',
   output: {schema: GeneratePracticeTextOutputSchema},
-  prompt: `Gere uma frase curta e simples em inglês para praticar a pronúncia. A frase deve ser adequada para um iniciante.`,
+  prompt: `Gere uma frase em inglês para praticar a pronúncia. A frase deve ser mais longa e complexa, adequada para um aluno de nível intermediário ou avançado. Inclua uma variedade de sons e estruturas de frases.`,
 });
 
 const generatePracticeTextFlow = ai.defineFlow(
